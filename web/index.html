@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopee Affiliate AI Studio — Tạo Video AI & Rải Link Đa Kênh</title>
+  <style>
+    :root {
+      --bg: #0c101b;
+      --panel: #141a29;
+      --panel-2: #1b2336;
+      --border: #26314a;
+      --text: #eef2ff;
+      --muted: #93a1be;
+      --brand: #ee4d2d;
+      --brand-2: #ff7337;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --blue: #3b82f6;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(90deg, #161d2f, #1d1424);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      display: grid; place-items: center; font-size: 22px; font-weight: 900;
+      box-shadow: 0 6px 18px rgba(238,77,45,.35);
+    }
+    .logo h1 { font-size: 18px; font-weight: 800; }
+    .logo p { font-size: 12px; color: var(--muted); }
+    .status-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill.ok { color: #86efac; border-color: rgba(34,197,94,.4); background: rgba(34,197,94,.12); }
+    .pill.warn { color: #fde68a; border-color: rgba(245,158,11,.4); background: rgba(245,158,11,.12); }
+
+    nav.tabs {
+      display: flex; gap: 8px; padding: 14px 24px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 14px; font-weight: 700; padding: 12px 18px;
+      border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap;
+      transition: .15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: #fff; border-bottom-color: var(--brand); }
+
+    main { max-width: 1280px; margin: 0 auto; padding: 22px 24px 64px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; align-items: start; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 16px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #dbeafe; }
+
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
+    input, select, textarea {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--brand); }
+    textarea { resize: vertical; min-height: 74px; line-height: 1.45; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row > .col { flex: 1; min-width: 140px; }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: .15s; color: #fff; background: var(--panel-2); border: 1px solid var(--border);
+    }
+    .btn:hover { filter: brightness(1.12); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--brand), var(--brand-2)); border: none; }
+    .btn-blue { background: var(--blue); border: none; }
+    .btn-ok { background: #16a34a; border: none; }
+    .btn-danger { background: #dc2626; border: none; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    .product-list { display: flex; flex-direction: column; gap: 12px; }
+    .prod-item {
+      display: flex; gap: 14px; align-items: center;
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px;
+    }
+    .prod-thumb {
+      width: 78px; height: 78px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+      background: rgba(238,77,45,.15); display: grid; place-items: center;
+      font-weight: 800; color: var(--brand-2); font-size: 20px; position: relative;
+    }
+    .prod-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .code-badge {
+      display: inline-block; background: var(--brand); color: #fff;
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; margin-right: 6px;
+    }
+    .prod-meta { flex: 1; min-width: 0; }
+    .prod-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .prod-sub { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .price-tag { color: #fb923c; font-weight: 800; }
+
+    .scene-box {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    .scene-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+
+    .progress-wrap {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-top: 14px; display: none;
+    }
+    .progress-bar-bg { height: 10px; background: #0c101b; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brand), #fbbf24); transition: width .3s; }
+
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .video-card {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .video-card video { width: 100%; aspect-ratio: 9/16; background: #000; object-fit: cover; }
+    .video-info { padding: 10px 12px; }
+    .video-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .video-sub { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+
+    .copy-block {
+      background: #0d1220; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; white-space: pre-wrap; font-size: 13px; line-height: 1.5;
+      color: #e2e8f0; margin-bottom: 10px;
+    }
+
+    .bio-frame {
+      width: 100%; height: 640px; border: 2px solid var(--border);
+      border-radius: 22px; background: #fff;
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      background: #1e293b; color: #fff; border: 1px solid var(--brand);
+      padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,.45); display: none;
+    }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-icon">S</div>
+      <div>
+        <h1>Shopee Affiliate AI Studio</h1>
+        <p>Tạo Video AI 9:16 + Web Bio Link + Phân Phối FB / Fanpage / TikTok</p>
+      </div>
+    </div>
+    <div class="status-pills">
+      <span id="pill-ff" class="pill">FFmpeg: ...</span>
+      <span id="pill-ai" class="pill">AI: ...</span>
+      <span id="pill-count" class="pill ok">0 sản phẩm · 0 video</span>
+      <button class="btn btn-sm" onclick="openFolder('videos')">📁 Thư mục Video</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('products', this)">1. Kho Sản Phẩm & Link Shopee</button>
+    <button class="tab-btn" onclick="switchTab('video', this)">2. Xưởng Tạo Video AI 9:16</button>
+    <button class="tab-btn" onclick="switchTab('distribute', this)">3. Bio Link & Đăng FB / TikTok</button>
+    <button class="tab-btn" onclick="switchTab('settings', this)">4. Cài Đặt & API</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: PRODUCTS -->
+    <section id="tab-products" class="view active">
+      <div class="grid-2">
+        <div class="card">
+          <h2 id="form-title">➕ Thêm Sản Phẩm Shopee Affiliate</h2>
+          <input type="hidden" id="p-id" />
+          <div class="row">
+            <div class="col" style="max-width:110px;">
+              <label>Mã # (tự tăng)</label>
+              <input id="p-code" placeholder="01" />
+            </div>
+            <div class="col">
+              <label>Danh mục / Ngách</label>
+              <input id="p-cat" value="Gia dụng" placeholder="Gia dụng, Công nghệ, Đời sống..." />
+            </div>
+          </div>
+          <label>Tên sản phẩm *</label>
+          <input id="p-name" placeholder="VD: Hộp đựng dây sạc chống bụi nắp gỗ..." />
+
+          <div class="row">
+            <div class="col">
+              <label>Giá sale hiển thị</label>
+              <input id="p-price" placeholder="79.000đ" />
+            </div>
+            <div class="col">
+              <label>Giá gốc (gạch ngang)</label>
+              <input id="p-orig" placeholder="149.000đ" />
+            </div>
+            <div class="col">
+              <label>Nhãn nổi bật</label>
+              <input id="p-badge" value="Bán chạy" placeholder="Giảm 50%, Deal hời..." />
+            </div>
+          </div>
+
+          <label>Link Shopee Affiliate của bạn *</label>
+          <input id="p-url" placeholder="https://s.shopee.vn/..." />
+
+          <label>Nỗi đau khách hàng (AI dùng để viết Hook mở đầu video)</label>
+          <textarea id="p-pain" placeholder="VD: Bàn làm việc đầy dây sạc rối tung, nhìn mất thẩm mỹ và dễ bám bụi..."></textarea>
+
+          <label>Điểm nổi bật của sản phẩm (AI dùng cho cảnh giải pháp)</label>
+          <textarea id="p-high" placeholder="VD: Nhựa ABS dày chịu nhiệt, nắp gỗ đẹp, có khe luồn dây gọn gàng..."></textarea>
+
+          <label>URL ảnh sản phẩm thật (tùy chọn — hoặc upload ảnh sau khi lưu)</label>
+          <input id="p-img-url" placeholder="https://..." />
+
+          <div class="row" style="margin-top:16px;">
+            <button class="btn btn-primary" onclick="saveProduct()">💾 Lưu Sản Phẩm</button>
+            <button class="btn" onclick="resetProductForm()">Làm mới form</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📦 Danh Sách Sản Phẩm (<span id="prod-total">0</span>)</h2>
+          <p class="hint" style="margin-bottom:12px;">Mẹo: Hãy thay link Shopee Affiliate thật của bạn vào các sản phẩm mẫu bên dưới, rồi bấm <b>Tạo Video</b> hoặc <b>Upload Ảnh</b> để đưa ảnh sản phẩm thật vào cảnh chốt đơn.</p>
+          <div id="product-list" class="product-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VIDEO STUDIO -->
+    <section id="tab-video" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2>🎬 Cấu Hình Video AI 9:16</h2>
+          <label>Chọn sản phẩm từ Kho</label>
+          <select id="v-prod"></select>
+
+          <div class="row">
+            <div class="col">
+              <label>Phong cách kịch bản</label>
+              <select id="v-style">
+                <option value="story_pain">Kể chuyện nỗi đau → Giải cứu (Khuyên dùng)</option>
+                <option value="honest_review">Review thẳng thắn 30s</option>
+                <option value="life_hack">Mẹo vặt đời sống</option>
+                <option value="flash_deal">Săn Deal giá sốc</option>
+              </select>
+            </div>
+            <div class="col">
+              <label>Phong cách ảnh AI (Cảnh 1–2)</label>
+              <select id="v-visual">
+                <option value="3d_pixar">3D Pixar / Hoạt hình sống động</option>
+                <option value="cinematic">Cinematic đời thực sắc nét</option>
+                <option value="anime">Anime / Comic tươi sáng</option>
+                <option value="minimal">Minimalist hiện đại</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <label>Nguồn vẽ ảnh AI</label>
+              <select id="v-img-mode">
+                <option value="auto">Tự động (Gemini → Pollinations Free → Studio Card)</option>
+                <option value="pollinations">Pollinations AI (Miễn phí không cần API key)</option>
+                <option value="gemini">Gemini Nano Banana 2.1 (Cần API Key)</option>
+                <option value="styled_card">Studio Graphic Offline (Siêu nhanh 100% offline)</option>
+              </select>
+            </div>
+            <div class="col">
+              <label>Giọng đọc tiếng Việt (Free)</label>
+              <select id="v-voice">
+                <option value="vi-VN-HoaiMyNeural">Nữ — Hoài My (Mượt, tự nhiên)</option>
+                <option value="vi-VN-NamMinhNeural">Nam — Nam Minh (Trầm ấm, review hay)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <label>Tốc độ đọc</label>
+              <select id="v-speed">
+                <option value="+0%">1.0x (Bình thường)</option>
+                <option value="+12%" selected>1.12x (Cuốn chuẩn TikTok/Reels)</option>
+                <option value="+20%">1.20x (Nhanh, săn deal)</option>
+              </select>
+            </div>
+            <div class="col">
+              <label>Nhạc nền không bản quyền</label>
+              <select id="v-bgm">
+                <option value="upbeat">Upbeat năng động (Sạch bản quyền)</option>
+                <option value="chill">Chill Lo-fi nhẹ nhàng</option>
+                <option value="none">Không dùng nhạc nền</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:16px;">
+            <button class="btn btn-blue" onclick="generateScriptUI()">✨ 1. Tạo Kịch Bản AI</button>
+            <button class="btn btn-primary" id="btn-render" onclick="renderVideoUI()">🎥 2. Render Video MP4 9:16</button>
+          </div>
+
+          <div id="render-progress" class="progress-wrap">
+            <div class="row" style="justify-content:space-between;">
+              <strong id="rp-msg">Đang chuẩn bị...</strong>
+              <span id="rp-pct">0%</span>
+            </div>
+            <div class="progress-bar-bg"><div id="rp-bar" class="progress-bar-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📝 Kịch Bản 4 Cảnh (Chỉnh sửa tự do trước khi Render)</h2>
+          <p class="hint" style="margin-bottom:12px;">Bấm <b>1. Tạo Kịch Bản AI</b> để tự sinh lời đọc & prompt vẽ ảnh AI. Cảnh đánh dấu <b>Hiện Thẻ Sản Phẩm Shopee</b> sẽ lồng giá + ảnh thật + nút mã `#XX` cực rõ!</p>
+          <label>Tiêu đề Hook tổng</label>
+          <input id="s-hook" placeholder="Bấm 'Tạo Kịch Bản AI' để tự điền..." />
+          <div id="scenes-container" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+          <h2 style="margin:0;">🎞️ Video Đã Xuất (<span id="vid-total">0</span>)</h2>
+          <button class="btn btn-sm" onclick="openFolder('videos')">📁 Mở Thư Mục Chứa Video MP4</button>
+        </div>
+        <div id="video-grid" class="video-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DISTRIBUTE & BIO LINK -->
+    <section id="tab-distribute" class="view">
+      <div class="grid-2-eq">
+        <div>
+          <div class="card">
+            <h2>📣 Bộ Đăng Bài & Rải Link Chuẩn Thuật Toán</h2>
+            <p class="hint" style="margin-bottom:10px;">Quy tắc vàng tránh bóp tương tác Facebook/Reels: <b>KHÔNG gắn link Shopee trực tiếp trên Caption</b> — hãy để link ở <b>Bình luận ghim đầu tiên</b> và <b>Trang Bio Link</b>!</p>
+            <label>Chọn sản phẩm cần lấy bộ bài đăng</label>
+            <select id="d-prod" onchange="loadSocialPack()"></select>
+
+            <h3 style="margin-top:16px;">1️⃣ Facebook Reels — Caption (Không chứa link)</h3>
+            <div id="sp-fb-reels" class="copy-block"></div>
+            <button class="btn btn-sm btn-blue" onclick="copyEl('sp-fb-reels')">📋 Copy Caption Reels</button>
+
+            <h3 style="margin-top:16px;">2️⃣ Bình Luận Ghim Đầu Tiên (Chứa Link Shopee Aff)</h3>
+            <div id="sp-fb-comment" class="copy-block"></div>
+            <button class="btn btn-sm btn-primary" onclick="copyEl('sp-fb-comment')">📋 Copy Bình Luận Link</button>
+
+            <h3 style="margin-top:16px;">3️⃣ Bài Viết Facebook Cá Nhân / Fanpage / Group</h3>
+            <div id="sp-fb-post" class="copy-block"></div>
+            <button class="btn btn-sm" onclick="copyEl('sp-fb-post')">📋 Copy Bài Review FB</button>
+
+            <h3 style="margin-top:16px;">4️⃣ TikTok — Caption & CTA tìm mã trên Bio</h3>
+            <div id="sp-tiktok" class="copy-block"></div>
+            <button class="btn btn-sm" onclick="copyEl('sp-tiktok')">📋 Copy Caption TikTok</button>
+          </div>
+
+          <div class="card">
+            <h2>🤖 Đăng Tự Động Lên Facebook Fanpage (Meta Graph API)</h2>
+            <p class="hint" style="margin-bottom:10px;">Upload video trực tiếp lên Fanpage chính chủ của bạn và tự động thả bình luận đầu tiên chứa link Shopee Affiliate (cần nhập Page ID & Token trong tab Cài đặt).</p>
+            <label>Chọn video MP4 đã render</label>
+            <select id="fb-video"></select>
+            <div class="row" style="margin-top:12px;">
+              <button class="btn btn-ok" onclick="publishToFacebook()">🚀 Đăng Video + Tự Comment Link Lên Fanpage</button>
+            </div>
+            <div id="fb-result" class="hint" style="margin-top:10px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+            <h2 style="margin:0;">🛍️ Trang Web Bio Link (Mini Shop KOC)</h2>
+            <div class="row">
+              <button class="btn btn-sm btn-primary" onclick="rebuildBio()">🔄 Cập Nhật Bio</button>
+              <button class="btn btn-sm" onclick="openFolder('bio')">📁 Mở Thư Mục Bio</button>
+              <a class="btn btn-sm btn-blue" href="/bio-preview/" target="_blank" style="text-decoration:none;">↗ Mở Tab Mới</a>
+            </div>
+          </div>
+          <p class="hint" style="margin-bottom:12px;">Trang web tĩnh trong thư mục <code>output/bio-site/</code> có thể đẩy miễn phí lên <b>GitHub Pages</b> hoặc <b>Cloudflare Pages</b> để gắn vào Bio TikTok & Fanpage của bạn!</p>
+          <iframe id="bio-iframe" class="bio-frame" src="/bio-preview/"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="view">
+      <div class="grid-2-eq">
+        <div class="card">
+          <h2>🎨 Thông Tin Kênh & Trang Bio Link</h2>
+          <label>Tên kênh / Mini Shop</label>
+          <input id="cfg-name" />
+          <label>Handle (hiển thị trên góc video & Bio)</label>
+          <input id="cfg-handle" placeholder="@gocsandeal.vn" />
+          <label>Mô tả ngắn trang Bio</label>
+          <textarea id="cfg-tag"></textarea>
+          <label>Giao diện màu trang Bio Link</label>
+          <select id="cfg-theme">
+            <option value="shopee_orange">Shopee Cam Trắng (Sáng, dễ chốt đơn)</option>
+            <option value="dark_neon">Dark Neon (Hiện đại, hợp đồ công nghệ)</option>
+            <option value="clean_mint">Clean Mint (Tươi mát, hợp gia dụng/skincare)</option>
+          </select>
+          <label>Link công khai trang Bio sau khi up GitHub Pages / Cloudflare</label>
+          <input id="cfg-bio-url" placeholder="https://username.github.io/bio-shop/" />
+        </div>
+
+        <div class="card">
+          <h2>🔑 Gemini AI, FFmpeg & Facebook Fanpage API</h2>
+          <label>Gemini API Key (Tùy chọn — để viết kịch bản siêu tự nhiên & vẽ ảnh Nano Banana 2.1)</label>
+          <input id="cfg-gemini" type="password" placeholder="AIza... (để trống vẫn chạy free bằng Offline + Pollinations)" />
+          <div class="row">
+            <div class="col">
+              <label>Model viết kịch bản Gemini</label>
+              <input id="cfg-tmodel" value="gemini-4-hydrogen" />
+            </div>
+            <div class="col">
+              <label>Model tạo ảnh Gemini</label>
+              <input id="cfg-imodel" value="gemini-nano-banana-2.1" />
+            </div>
+          </div>
+
+          <label>Đường dẫn ffmpeg.exe (để trống = tự nhận diện trên máy)</label>
+          <input id="cfg-ffmpeg" placeholder="Tự động nhận diện nếu đã cài FFmpeg" />
+
+          <h3 style="margin-top:18px;">Facebook Fanpage Graph API (Tùy chọn)</h3>
+          <label>Facebook Page ID</label>
+          <input id="cfg-fb-id" placeholder="VD: 123456789012345" />
+          <label>Page Access Token (có quyền pages_manage_posts)</label>
+          <input id="cfg-fb-token" type="password" placeholder="EAA..." />
+
+          <div class="row" style="margin-top:18px;">
+            <button class="btn btn-primary" onclick="saveSettings()">💾 Lưu Cài Đặt</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let PRODUCTS = [];
+    let VIDEOS = [];
+    let CURRENT_SCRIPT = null;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.style.display = 'none', 3200);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+      if (id === 'distribute') {
+        loadSocialPack();
+        document.getElementById('bio-iframe').src = '/bio-preview/?t=' + Date.now();
+      }
+    }
+
+    async function api(url, opts = {}) {
+      const r = await fetch(url, opts);
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.detail || 'Có lỗi xảy ra');
+      return data;
+    }
+
+    async function refreshAll() {
+      const [status, prods, vids, cfg] = await Promise.all([
+        api('/api/status'),
+        api('/api/products'),
+        api('/api/videos'),
+        api('/api/settings'),
+      ]);
+      PRODUCTS = prods;
+      VIDEOS = vids;
+
+      const pff = document.getElementById('pill-ff');
+      pff.textContent = status.ffmpeg_found ? '✓ FFmpeg OK' : '⚠ Thiếu FFmpeg';
+      pff.className = 'pill ' + (status.ffmpeg_found ? 'ok' : 'warn');
+
+      const pai = document.getElementById('pill-ai');
+      pai.textContent = status.gemini_configured ? '✓ Gemini AI Active' : '⚡ Free Mode (Pollinations + Edge-TTS)';
+      pai.className = 'pill ok';
+
+      document.getElementById('pill-count').textContent = `${prods.length} sản phẩm · ${vids.length} video`;
+      renderProducts();
+      renderSelects();
+      renderVideos();
+      fillSettings(cfg);
+      if (prods.length && !CURRENT_SCRIPT) {
+        await generateScriptUI(true);
+      }
+      loadSocialPack();
+    }
+
+    function renderProducts() {
+      document.getElementById('prod-total').textContent = PRODUCTS.length;
+      const box = document.getElementById('product-list');
+      if (!PRODUCTS.length) {
+        box.innerHTML = '<p class="hint">Chưa có sản phẩm nào. Hãy thêm ở form bên trái.</p>';
+        return;
+      }
+      box.innerHTML = PRODUCTS.map(p => `
+        <div class="prod-item">
+          <div class="prod-thumb">
+            ${p.local_image ? `<img src="/media/uploads/${p.local_image}" />` : (p.image_url ? `<img src="${p.image_url}" />` : `#${p.code}`)}
+          </div>
+          <div class="prod-meta">
+            <div class="prod-name"><span class="code-badge">#${p.code}</span>${esc(p.name)}</div>
+            <div class="prod-sub">
+              <span class="price-tag">${esc(p.price || 'Chưa có giá')}</span>
+              ${p.original_price ? `<s>${esc(p.original_price)}</s>` : ''}
+              · ${esc(p.category)} · ${esc(p.badge)}
+            </div>
+            <div class="row">
+              <button class="btn btn-sm btn-primary" onclick="goMakeVideo('${p.id}')">🎬 Tạo Video</button>
+              <button class="btn btn-sm btn-blue" onclick="goDistribute('${p.id}')">📣 Lấy Link & Bài</button>
+              <label class="btn btn-sm" style="margin:0;cursor:pointer;">
+                📷 Ảnh thật
+                <input type="file" accept="image/*" style="display:none" onchange="uploadImg('${p.id}', this)" />
+              </label>
+              <button class="btn btn-sm" onclick="editProduct('${p.id}')">✏️ Sửa</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteProduct('${p.id}')">🗑</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSelects() {
+      const opts = PRODUCTS.map(p => `<option value="${p.id}">#${p.code} — ${esc(p.name)} (${esc(p.price)})</option>`).join('');
+      const vp = document.getElementById('v-prod');
+      const dp = document.getElementById('d-prod');
+      const prevV = vp.value, prevD = dp.value;
+      vp.innerHTML = opts;
+      dp.innerHTML = opts;
+      if (prevV && PRODUCTS.some(p => p.id === prevV)) vp.value = prevV;
+      if (prevD && PRODUCTS.some(p => p.id === prevD)) dp.value = prevD;
+
+      const fbv = document.getElementById('fb-video');
+      fbv.innerHTML = VIDEOS.length
+        ? VIDEOS.map(v => `<option value="${v.filename}">#${v.product_code} — ${esc(v.filename)} (${v.duration}s)</option>`).join('')
+        : '<option value="">Chưa có video nào được render</option>';
+    }
+
+    function renderVideos() {
+      document.getElementById('vid-total').textContent = VIDEOS.length;
+      const box = document.getElementById('video-grid');
+      if (!VIDEOS.length) {
+        box.innerHTML = '<p class="hint">Chưa có video nào. Chọn sản phẩm và bấm <b>2. Render Video MP4 9:16</b> ở trên nhé!</p>';
+        return;
+      }
+      box.innerHTML = VIDEOS.map(v => `
+        <div class="video-card">
+          <video controls preload="metadata" src="/media/videos/${v.filename}" poster="${v.thumb_filename ? '/media/videos/' + v.thumb_filename : ''}"></video>
+          <div class="video-info">
+            <div class="video-title"><span class="code-badge">#${v.product_code}</span>${esc(v.hook_title || v.product_name)}</div>
+            <div class="video-sub">${v.duration}s · ${esc((v.image_sources || []).join(', '))}</div>
+            <div class="row">
+              <a class="btn btn-sm btn-blue" href="/media/videos/${v.filename}" download style="text-decoration:none;">⬇ Tải MP4</a>
+              <button class="btn btn-sm btn-danger" onclick="deleteVideo('${v.id}')">Xóa</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function resetProductForm() {
+      ['p-id','p-code','p-name','p-price','p-orig','p-url','p-pain','p-high','p-img-url'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('p-cat').value = 'Gia dụng';
+      document.getElementById('p-badge').value = 'Bán chạy';
+      document.getElementById('form-title').textContent = '➕ Thêm Sản Phẩm Shopee Affiliate';
+    }
+
+    function editProduct(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('p-id').value = p.id;
+      document.getElementById('p-code').value = p.code;
+      document.getElementById('p-cat').value = p.category;
+      document.getElementById('p-name').value = p.name;
+      document.getElementById('p-price').value = p.price;
+      document.getElementById('p-orig').value = p.original_price;
+      document.getElementById('p-badge').value = p.badge;
+      document.getElementById('p-url').value = p.affiliate_url;
+      document.getElementById('p-pain').value = p.pain_point;
+      document.getElementById('p-high').value = p.highlights;
+      document.getElementById('p-img-url').value = p.image_url;
+      document.getElementById('form-title').textContent = '✏️ Đang Sửa Mã #' + p.code;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function saveProduct() {
+      const existing = PRODUCTS.find(x => x.id === document.getElementById('p-id').value);
+      const payload = {
+        id: document.getElementById('p-id').value || undefined,
+        code: document.getElementById('p-code').value,
+        category: document.getElementById('p-cat').value,
+        name: document.getElementById('p-name').value,
+        price: document.getElementById('p-price').value,
+        original_price: document.getElementById('p-orig').value,
+        badge: document.getElementById('p-badge').value,
+        affiliate_url: document.getElementById('p-url').value,
+        pain_point: document.getElementById('p-pain').value,
+        highlights: document.getElementById('p-high').value,
+        image_url: document.getElementById('p-img-url').value,
+        local_image: existing ? existing.local_image : '',
+      };
+      try {
+        const saved = await api('/api/products', {
+          method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+        });
+        if (payload.image_url && !saved.local_image) {
+          await api(`/api/products/${saved.id}/fetch-image`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url: payload.image_url})
+          }).catch(() => {});
+        }
+        resetProductForm();
+        toast('✅ Đã lưu sản phẩm & tự động cập nhật Bio Link!');
+        await refreshAll();
+      } catch (e) { toast('❌ ' + e.message); }
+    }
+
+    async function uploadImg(pid, input) {
+      if (!input.files || !input.files[0]) return;
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      try {
+        await api(`/api/products/${pid}/upload-image`, { method: 'POST', body: fd });
+        toast('✅ Đã cập nhật ảnh sản phẩm thật!');
+        await refreshAll();
+      } catch (e) { toast('❌ ' + e.message); }
+    }
+
+    async function deleteProduct(pid) {
+      if (!confirm('Xóa sản phẩm này khỏi kho & trang Bio Link?')) return;
+      await api(`/api/products/${pid}`, { method: 'DELETE' });
+      toast('🗑 Đã xóa sản phẩm');
+      await refreshAll();
+    }
+
+    function goMakeVideo(pid) {
+      document.getElementById('v-prod').value = pid;
+      switchTab('video', document.querySelectorAll('.tab-btn')[1]);
+      generateScriptUI();
+    }
+
+    function goDistribute(pid) {
+      document.getElementById('d-prod').value = pid;
+      switchTab('distribute', document.querySelectorAll('.tab-btn')[2]);
+    }
+
+    async function generateScriptUI(silent = false) {
+      const pid = document.getElementById('v-prod').value;
+      if (!pid) return;
+      try {
+        const res = await api('/api/script/generate', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            product_id: pid,
+            style: document.getElementById('v-style').value,
+            visual_style: document.getElementById('v-visual').value,
+          }),
+        });
+        CURRENT_SCRIPT = res;
+        document.getElementById('s-hook').value = res.hook_title || '';
+        renderScenesEditor(res.scenes || []);
+        if (!silent) toast(`✨ Đã tạo kịch bản (${res.engine})!`);
+      } catch (e) { toast('❌ ' + e.message); }
+    }
+
+    function renderScenesEditor(scenes) {
+      const box = document.getElementById('scenes-container');
+      box.innerHTML = scenes.map((sc, idx) => `
+        <div class="scene-box" data-idx="${idx}">
+          <div class="scene-head">
+            <strong>Cảnh ${idx + 1} · ${esc(sc.tag)}</strong>
+            <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;color:#fb923c;">
+              <input type="checkbox" class="sc-card" style="width:auto;" ${sc.use_product_card ? 'checked' : ''} />
+              Hiện Thẻ Sản Phẩm Shopee
+            </label>
+          </div>
+          <label>Tiêu đề trên màn hình</label>
+          <input class="sc-head" value="${esc(sc.headline)}" />
+          <label>Lời đọc giọng AI (tiếng Việt)</label>
+          <textarea class="sc-nar">${esc(sc.narration)}</textarea>
+          <label>Prompt vẽ ảnh AI (tiếng Anh)</label>
+          <input class="sc-prompt" value="${esc(sc.image_prompt)}" />
+        </div>
+      `).join('');
+    }
+
+    function collectScriptFromUI() {
+      const boxes = document.querySelectorAll('.scene-box');
+      const scenes = Array.from(boxes).map((b, i) => ({
+        index: i + 1,
+        role: (CURRENT_SCRIPT?.scenes?.[i]?.role) || 'story',
+        tag: (CURRENT_SCRIPT?.scenes?.[i]?.tag) || `CẢNH ${i+1}`,
+        headline: b.querySelector('.sc-head').value,
+        narration: b.querySelector('.sc-nar').value,
+        image_prompt: b.querySelector('.sc-prompt').value,
+        use_product_card: b.querySelector('.sc-card').checked,
+      }));
+      return {
+        hook_title: document.getElementById('s-hook').value,
+        scenes,
+      };
+    }
+
+    async function renderVideoUI() {
+      const pid = document.getElementById('v-prod').value;
+      if (!pid) return toast('⚠ Hãy chọn sản phẩm trước');
+      const script = collectScriptFromUI();
+      if (!script.scenes.length) {
+        await generateScriptUI(true);
+      }
+      const finalScript = collectScriptFromUI();
+      const btn = document.getElementById('btn-render');
+      const prog = document.getElementById('render-progress');
+      btn.disabled = true;
+      prog.style.display = 'block';
+      document.getElementById('rp-bar').style.width = '5%';
+      document.getElementById('rp-pct').textContent = '5%';
+      document.getElementById('rp-msg').textContent = 'Đang khởi chạy tiến trình render...';
+
+      try {
+        const { job_id } = await api('/api/video/render', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            product_id: pid,
+            script: finalScript,
+            voice: document.getElementById('v-voice').value,
+            speed: document.getElementById('v-speed').value,
+            image_mode: document.getElementById('v-img-mode').value,
+            bgm_style: document.getElementById('v-bgm').value,
+          }),
+        });
+        const poll = setInterval(async () => {
+          try {
+            const j = await api('/api/jobs/' + job_id);
+            document.getElementById('rp-bar').style.width = j.progress + '%';
+            document.getElementById('rp-pct').textContent = j.progress + '%';
+            document.getElementById('rp-msg').textContent = j.message;
+            if (j.status === 'done') {
+              clearInterval(poll);
+              btn.disabled = false;
+              toast('🎉 Render video MP4 9:16 thành công!');
+              await refreshAll();
+            } else if (j.status === 'error') {
+              clearInterval(poll);
+              btn.disabled = false;
+              toast('❌ ' + j.error);
+            }
+          } catch (err) {
+            clearInterval(poll);
+            btn.disabled = false;
+          }
+        }, 900);
+      } catch (e) {
+        btn.disabled = false;
+        toast('❌ ' + e.message);
+      }
+    }
+
+    async function deleteVideo(vid) {
+      if (!confirm('Xóa file video này?')) return;
+      await api('/api/videos/' + vid, { method: 'DELETE' });
+      toast('🗑 Đã xóa video');
+      await refreshAll();
+    }
+
+    async function loadSocialPack() {
+      const pid = document.getElementById('d-prod').value;
+      if (!pid) return;
+      try {
+        const sp = await api('/api/social-pack/' + pid);
+        document.getElementById('sp-fb-reels').textContent = sp.fb_reels_caption;
+        document.getElementById('sp-fb-comment').textContent = sp.fb_pinned_comment;
+        document.getElementById('sp-fb-post').textContent = sp.fb_fanpage_post;
+        document.getElementById('sp-tiktok').textContent = sp.tiktok_caption;
+      } catch {}
+    }
+
+    async function copyEl(id) {
+      const txt = document.getElementById(id).textContent;
+      await navigator.clipboard.writeText(txt);
+      toast('📋 Đã copy vào bộ nhớ tạm!');
+    }
+
+    async function rebuildBio() {
+      const res = await api('/api/bio/build', { method: 'POST' });
+      document.getElementById('bio-iframe').src = '/bio-preview/?t=' + Date.now();
+      toast(`✅ Đã build Bio Link (${res.product_count} sản phẩm)!`);
+    }
+
+    async function publishToFacebook() {
+      const vfile = document.getElementById('fb-video').value;
+      if (!vfile) return toast('⚠ Chưa có video MP4 để đăng');
+      const out = document.getElementById('fb-result');
+      out.textContent = '⏳ Đang tải video lên Facebook Fanpage...';
+      try {
+        const res = await api('/api/facebook/publish', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            video_filename: vfile,
+            caption: document.getElementById('sp-fb-reels').textContent,
+            pinned_comment: document.getElementById('sp-fb-comment').textContent,
+          }),
+        });
+        out.innerHTML = `✅ Đã đăng thành công! <a href="${res.post_url}" target="_blank" style="color:#60a5fa">${res.post_url}</a>`;
+        toast('🚀 Đã đăng video + thả comment link lên Fanpage!');
+      } catch (e) {
+        out.textContent = '❌ ' + e.message;
+        toast('❌ ' + e.message);
+      }
+    }
+
+    function fillSettings(c) {
+      document.getElementById('cfg-name').value = c.channel_name || '';
+      document.getElementById('cfg-handle').value = c.channel_handle || '';
+      document.getElementById('cfg-tag').value = c.bio_tagline || '';
+      document.getElementById('cfg-theme').value = c.bio_theme || 'shopee_orange';
+      document.getElementById('cfg-bio-url').value = c.bio_public_url || '';
+      document.getElementById('cfg-gemini').value = c.gemini_api_key || '';
+      document.getElementById('cfg-tmodel').value = c.gemini_text_model || 'gemini-4-hydrogen';
+      document.getElementById('cfg-imodel').value = c.gemini_image_model || 'gemini-nano-banana-2.1';
+      document.getElementById('cfg-ffmpeg').value = c.ffmpeg_path || '';
+      document.getElementById('cfg-fb-id').value = c.fb_page_id || '';
+      document.getElementById('cfg-fb-token').value = c.fb_page_token || '';
+    }
+
+    async function saveSettings() {
+      const payload = {
+        channel_name: document.getElementById('cfg-name').value,
+        channel_handle: document.getElementById('cfg-handle').value,
+        bio_tagline: document.getElementById('cfg-tag').value,
+        bio_theme: document.getElementById('cfg-theme').value,
+        bio_public_url: document.getElementById('cfg-bio-url').value,
+        gemini_api_key: document.getElementById('cfg-gemini').value,
+        gemini_text_model: document.getElementById('cfg-tmodel').value,
+        gemini_image_model: document.getElementById('cfg-imodel').value,
+        ffmpeg_path: document.getElementById('cfg-ffmpeg').value,
+        fb_page_id: document.getElementById('cfg-fb-id').value,
+        fb_page_token: document.getElementById('cfg-fb-token').value,
+      };
+      await api('/api/settings', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+      });
+      toast('💾 Đã lưu cài đặt & cập nhật Bio Link!');
+      await refreshAll();
+    }
+
+    async function openFolder(target) {
+      await api('/api/open-folder', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({target})
+      });
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
