@@ -6,7 +6,24 @@ import socket
 import sys
 import threading
 import time
+import traceback
 import webbrowser
+from pathlib import Path
+
+# PyInstaller --windowed sets sys.stdout and sys.stderr to None on Windows,
+# which crashes uvicorn's logging formatter (isatty check) and print().
+if sys.stdout is None or sys.stderr is None:
+    _log_dir = (
+        Path(sys.executable).resolve().parent / "studio_data"
+        if getattr(sys, "frozen", False)
+        else Path(__file__).resolve().parent / "studio_data"
+    )
+    _log_dir.mkdir(parents=True, exist_ok=True)
+    _log_fp = (_log_dir / "app.log").open("a", encoding="utf-8", buffering=1)
+    if sys.stdout is None:
+        sys.stdout = _log_fp
+    if sys.stderr is None:
+        sys.stderr = _log_fp
 
 import uvicorn
 
@@ -127,6 +144,7 @@ def main() -> None:
         host="127.0.0.1",
         port=port,
         log_level="warning",
+        log_config=None,
         access_log=False,
     )
     server = uvicorn.Server(config)
@@ -157,4 +175,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        raise
